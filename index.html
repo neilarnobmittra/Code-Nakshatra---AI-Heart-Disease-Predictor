@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HeartGuard AI • Neilarnob</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .heading-font { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-950 text-white">
+
+    <nav class="bg-slate-900 border-b border-white/10 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-5 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 bg-gradient-to-br from-rose-500 to-pink-600 rounded-2xl flex items-center justify-center text-4xl">❤️</div>
+                <h1 class="heading-font text-3xl font-semibold">HeartGuard AI</h1>
+            </div>
+        </div>
+    </nav>
+
+    <section class="py-20 bg-slate-900">
+        <div class="max-w-7xl mx-auto px-6">
+            <h2 class="text-5xl heading-font text-center mb-12">Heart Disease Risk Detector</h2>
+
+            <div class="grid lg:grid-cols-12 gap-10">
+                <!-- Form -->
+                <div class="lg:col-span-7 bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl p-10">
+                    <form id="predictionForm" onsubmit="event.preventDefault(); predict();">
+
+                        <div class="mb-8">
+                            <label class="block text-xs font-medium mb-2">PATIENT NAME</label>
+                            <input type="text" id="patientName" value="Patient Name" 
+                                   class="w-full bg-white/10 border border-white/20 rounded-2xl px-5 py-4 text-white text-lg">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-xs font-medium mb-2">AGE</label>
+                                <input type="range" id="age" min="20" max="150" value="55" class="w-full accent-rose-500" oninput="document.getElementById('ageVal').innerText=this.value">
+                                <div class="flex justify-between text-xs mt-1"><span>20</span><span id="ageVal" class="font-semibold">55</span><span>150</span></div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium mb-2">SEX</label>
+                                <div class="flex gap-3">
+                                    <button type="button" onclick="selectSex(1,this)" id="maleBtn" class="sex-btn flex-1 py-4 rounded-2xl border-2 border-transparent bg-white/10">👨 Male</button>
+                                    <button type="button" onclick="selectSex(0,this)" id="femaleBtn" class="sex-btn flex-1 py-4 rounded-2xl border-2 border-transparent bg-white/10">👩 Female</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-8">
+                            <label class="block text-xs font-medium mb-2">CHEST PAIN TYPE</label>
+                            <select id="cp" class="w-full bg-white/10 border border-white/20 rounded-2xl px-5 py-4">
+                                <option value="0">0 - Typical Angina</option>
+                                <option value="1" selected>1 - Atypical Angina</option>
+                                <option value="2">2 - Non-Anginal Pain</option>
+                                <option value="3">3 - Asymptomatic</option>
+                            </select>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-6 mt-8">
+                            <div><label class="block text-xs font-medium mb-2">BP (mm Hg)</label><input id="trestbps" type="number" value="130" class="w-full bg-white/10 border border-white/20 rounded-2xl px-5 py-4"></div>
+                            <div><label class="block text-xs font-medium mb-2">Cholesterol</label><input id="chol" type="number" value="250" class="w-full bg-white/10 border border-white/20 rounded-2xl px-5 py-4"></div>
+                            <div><label class="block text-xs font-medium mb-2">Max Heart Rate</label><input id="thalach" type="number" value="160" class="w-full bg-white/10 border border-white/20 rounded-2xl px-5 py-4"></div>
+                        </div>
+
+                        <button type="submit" class="mt-12 w-full py-7 bg-gradient-to-r from-rose-600 to-pink-600 rounded-3xl text-2xl font-semibold">PREDICT RISK</button>
+                    </form>
+                </div>
+
+                <!-- Result -->
+                <div class="lg:col-span-5">
+                    <div id="resultPanel" class="hidden bg-gradient-to-br from-slate-800 to-rose-950 border border-rose-500/30 rounded-3xl p-10 h-full flex flex-col">
+                        <div id="riskIcon" class="text-8xl mx-auto mb-6"></div>
+                        <h3 id="riskTitle" class="text-center text-5xl font-bold"></h3>
+                        <p id="riskSubtitle" class="text-center text-xl mt-2"></p>
+                        
+                        <div class="mt-8 text-center">
+                            <div class="text-xs text-slate-400">RISK PROBABILITY</div>
+                            <div id="probabilityText" class="text-7xl font-bold"></div>
+                        </div>
+
+                        <div class="mt-10 bg-black/30 rounded-3xl p-6">
+                            <h4 class="font-semibold mb-4 flex items-center gap-2"><i class="fas fa-shield-alt"></i> Precautions &amp; Preventive Measures</h4>
+                            <ul id="precautionsList" class="text-sm space-y-3 text-slate-300"></ul>
+                        </div>
+
+                        <button onclick="downloadDoctorReport()" class="mt-8 w-full py-5 bg-white text-slate-900 rounded-3xl font-semibold flex items-center justify-center gap-3">
+                            <i class="fas fa-file-medical"></i> Download Detailed Doctor Report (PDF)
+                        </button>
+                    </div>
+
+                    <div id="placeholder" class="h-full flex items-center justify-center bg-white/5 border border-dashed border-white/30 rounded-3xl p-10">
+                        <p class="text-slate-400">Fill the form and click Predict</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-slate-900 py-8 text-center text-xs text-slate-400">
+        Made for <strong>Neilarnob</strong> • Artificial Intelligence Major Project
+    </footer>
+
+    <script>
+        let selectedSex = 1;
+
+        function selectSex(val, btn) {
+            selectedSex = val;
+            document.querySelectorAll('.sex-btn').forEach(b => b.classList.toggle('border-rose-500', b === btn));
+        }
+
+        async function predict() {
+            const patientName = document.getElementById('patientName').value.trim() || "PatientName";
+
+            const formData = {
+                age: parseFloat(document.getElementById('age').value),
+                sex: selectedSex,
+                cp: parseInt(document.getElementById('cp').value),
+                trestbps: parseFloat(document.getElementById('trestbps').value),
+                chol: parseFloat(document.getElementById('chol').value),
+                thalach: parseFloat(document.getElementById('thalach').value)
+            };
+
+            try {
+                const res = await fetch('http://127.0.0.1:5000/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ features: formData, model: 0 })
+                });
+                const result = await res.json();
+
+                // Save data for PDF
+                window.currentResult = result;
+                window.currentPatientName = patientName;
+
+                document.getElementById('placeholder').classList.add('hidden');
+                const panel = document.getElementById('resultPanel');
+                panel.classList.remove('hidden');
+
+                document.getElementById('probabilityText').innerHTML = result.probability + '%';
+                document.getElementById('riskIcon').innerHTML = result.risk_icon;
+                document.getElementById('riskTitle').innerHTML = result.risk;
+                document.getElementById('riskSubtitle').innerHTML = result.subtitle;
+                document.getElementById('precautionsList').innerHTML = result.precautions;
+            } catch(e) {
+                alert("Backend not running! Please run: python app.py");
+            }
+        }
+
+        // Detailed Doctor Report
+        function downloadDoctorReport() {
+            const patientName = window.currentPatientName || "PatientName";
+            const result = window.currentResult;
+
+            const reportHTML = `
+                <div style="padding:50px; max-width:850px; margin:auto; background:white; color:black; font-family:Arial; line-height:1.7;">
+                    <h1 style="text-align:center; color:#e11d48; font-size:34px;">HeartGuard AI - Medical Report</h1>
+                    <p style="text-align:center; margin:10px 0; font-size:18px;">Patient: <strong>${patientName}</strong></p>
+                    <p style="text-align:center; margin-bottom:30px;">Date: ${new Date().toLocaleDateString('en-IN')}</p>
+                    <hr style="margin:25px 0;">
+                    
+                    <h2 style="color:#e11d48;">Risk Assessment</h2>
+                    <p><strong>Risk Level:</strong> ${result.risk}</p>
+                    <p><strong>Probability:</strong> ${result.probability}%</p>
+                    <p>${result.subtitle}</p>
+
+                    <h3 style="margin-top:35px; color:#e11d48;">Precautions &amp; Preventive Measures</h3>
+                    <ul style="margin-left:20px;">${result.precautions}</ul>
+
+                    <h3 style="margin-top:40px; color:#e11d48;">AI Analysis Summary</h3>
+                    <p>This report is generated using Machine Learning models trained on the UCI Cleveland Heart Disease Dataset.</p>
+                    <p><strong>Model Used:</strong> Logistic Regression</p>
+                    <p><strong>Confidence:</strong> High</p>
+
+                    <p style="margin-top:60px; text-align:center; font-size:13px; color:#555;">
+                        ⚠️ This is an AI-generated report for educational and demonstration purposes only.<br>
+                        It does not replace professional medical advice. Please consult a qualified doctor.
+                    </p>
+                </div>`;
+
+            const original = document.body.innerHTML;
+            document.body.innerHTML = reportHTML;
+            window.print();
+            document.body.innerHTML = original;
+        }
+    </script>
+</body>
+</html>
